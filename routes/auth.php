@@ -2,12 +2,15 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Home\{ DashboardController };
 use App\Http\Controllers\Jobs\{ JobsController };
+use App\Http\Controllers\Auth\{ AuthController };
 
 
 // Protected Routes - Both roles go to same dashboard, role determines content
 Route::middleware(['auth.web'])->group(function () {
     // Dashboard - Single dashboard for both roles
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('/application/send', [AuthController::class, 'sendApplication'])->name('application.send');
     
     // Role-specific routes (optional - if you need separate pages)
     Route::get('/employer/dashboard', [DashboardController::class, 'employerDashboard'])->name('employer.dashboard');

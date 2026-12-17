@@ -1015,6 +1015,7 @@
 </div>{{-- /.jp-page --}}
 
 @include('jobs.apply-modal')
+@include('jobs.partials.compose-application-modal')
 
 {{-- Structured data for search engines --}}
 <script type="application/ld+json">{!! json_encode($jobPosting, $jsonFlags) !!}</script>
@@ -1025,46 +1026,53 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    var shareText  = @json($shareText);
-	var shareTitle = @json($shareTitle);
-	var shareUrl   = @json($canonicalUrl);
-	var shareBody  = @json($shareTextNoLink);
+	// Right after `window.showLoginGate = ...`, add:
+	if (typeof window.jpIsLoggedIn !== 'function') {
+		window.jpIsLoggedIn = function () {
+			return document.querySelector('meta[name="user-logged-in"]')?.content === 'true';
+		};
+	}
 
-    function copyText(text, done) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done).catch(function () {});
-        } else {
-            var t = document.createElement('textarea');
-            t.value = text;
-            t.style.position = 'fixed';
-            t.style.opacity = '0';
-            document.body.appendChild(t);
-            t.select();
-            try { document.execCommand('copy'); done(); } catch (e) {}
-            document.body.removeChild(t);
-        }
-    }
+	document.addEventListener('DOMContentLoaded', function () {
+		var shareText  = @json($shareText);
+		var shareTitle = @json($shareTitle);
+		var shareUrl   = @json($canonicalUrl);
+		var shareBody  = @json($shareTextNoLink);
 
-    // Copy: the full job message (title, place, skills, deadline, link)
-    document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            copyText(shareText, function () {
-                btn.classList.add('jp-copied');
-                setTimeout(function () { btn.classList.remove('jp-copied'); }, 2000);
-            });
-        });
-    });
+		function copyText(text, done) {
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done).catch(function () {});
+			} else {
+				var t = document.createElement('textarea');
+				t.value = text;
+				t.style.position = 'fixed';
+				t.style.opacity = '0';
+				document.body.appendChild(t);
+				t.select();
+				try { document.execCommand('copy'); done(); } catch (e) {}
+				document.body.removeChild(t);
+			}
+		}
 
-    // Phone share sheet (only shown where the browser supports it)
-    if (navigator.share) {
-        document.querySelectorAll('[data-native-share]').forEach(function (btn) {
-            btn.classList.remove('d-none');
-            btn.addEventListener('click', function () {
-				navigator.share({ title: shareTitle, text: shareText }).catch(function () {});
-            });
-        });
-    }
-});
+		// Copy: the full job message (title, place, skills, deadline, link)
+		document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				copyText(shareText, function () {
+					btn.classList.add('jp-copied');
+					setTimeout(function () { btn.classList.remove('jp-copied'); }, 2000);
+				});
+			});
+		});
+
+		// Phone share sheet (only shown where the browser supports it)
+		if (navigator.share) {
+			document.querySelectorAll('[data-native-share]').forEach(function (btn) {
+				btn.classList.remove('d-none');
+				btn.addEventListener('click', function () {
+					navigator.share({ title: shareTitle, text: shareText }).catch(function () {});
+				});
+			});
+		}
+	});
 </script>
 @endpush

@@ -215,13 +215,21 @@
                                 @foreach($emails as $email)
                                     <div class="jp-contact-row">
                                         <span class="jp-contact-chip" role="button" tabindex="0" data-copy="{{ $email }}" onclick="jpCopy(this, this.dataset.copy)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jpCopy(this, this.dataset.copy);}" title="Click to copy">{{ $email }}</span>
-                                        <a href="mailto:{{ $email }}?subject={{ rawurlencode('Application for ' . $jobTitle . ($companyName ? ' at ' . $companyName : '')) }}" class="btn jp-btn-primary btn-sm">Compose Email</a>
+                                        <button type="button"
+                                                class="btn jp-btn-primary btn-sm jp-compose-btn"
+                                                data-employer-email="{{ $email }}"
+                                                data-job-title="{{ $jobTitle }}"
+                                                data-company-name="{{ $companyName }}"
+                                                data-country-code="{{ country_code() }}">
+                                            Compose Email
+                                        </button>
                                     </div>
                                 @endforeach
                             </div>
                         </div>
                     </div>
                     @endif
+                    
 
                     @if(!$hasApplicationMethod)
                         <div class="text-center py-6">
@@ -380,31 +388,32 @@ function jpCopy(el, text) {
     'use strict';
 
     const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}';
-    const isLoggedIn = document.querySelector('meta[name="user-logged-in"]')?.content === 'true';
+    function isLoggedInNow() {
+        return document.querySelector('meta[name="user-logged-in"]')?.content === 'true';
+    }
     const PAGE_JOB_ID = {!! json_encode($jobId ?? null) !!};
 
-    function toast(type, msg, title) {
+    // ── toast ──
+    window.jpToast = function (type, msg, title) {
         if (typeof window.showToast === 'function') {
             window.showToast(type, msg, title || (type === 'success' ? 'Done' : type === 'error' ? 'Error' : 'Info'));
         } else {
             console[type === 'error' ? 'error' : 'log'](msg);
         }
-    }
+    };
 
-    function showLoginGate() {
-        if (typeof window.showSaveLoginModal === 'function') {
-            window.showSaveLoginModal();
+    // ── showLoginGate — EXPORTED to window so other blocks can call it ──
+    window.showLoginGate = function (callback, intent) {
+        if (typeof window.jpRequireLogin === 'function') {
+            window.jpRequireLogin(callback, intent);
             return;
         }
-        if (typeof window.showLoginOrGuestModal === 'function') {
-            window.showLoginOrGuestModal();
-            return;
-        }
+        // Legacy fallback
         const back = encodeURIComponent(window.location.href);
         window.location.href = '{{ route("login") }}?redirect=' + back;
-    }
+    };
 
-    function markPageAsApplied() {
+    window.jpMarkPageAsApplied = function () {
         document.querySelectorAll('.jp-easy-apply-btn').forEach(btn => {
             btn.dataset.applied = 'true';
             btn.classList.remove('jp-btn-primary');
@@ -420,11 +429,10 @@ function jpCopy(el, text) {
         document.querySelectorAll('[data-bs-target="#applyModal"]').forEach(btn => {
             btn.dataset.applied = 'true';
         });
-    }
+    };
 
-    async function trackApplication(jobId) {
+    window.jpTrackApplication = async function (jobId) {
         if (!jobId) return { success: false, message: 'Missing job id.' };
-
         try {
             const res = await fetch(`/jobs/${jobId}/track-application`, {
                 method: 'POST',
@@ -439,25 +447,28 @@ function jpCopy(el, text) {
             console.error('trackApplication error:', err);
             return { success: false, message: 'Network error. Please try again.' };
         }
-    }
+    };
 
-    async function handleApplyClick(btn, { useModal }) {
+    window.jpHandleApplyClick = async function (btn, { useModal }) {
         if (btn.dataset.applied === 'true') {
-            toast('info', 'You have already applied to this job.', 'Applied');
+            window.jpToast('info', 'You have already applied to this job.', 'Applied');
             return;
         }
 
-        if (!isLoggedIn && !useModal) {
-            showLoginGate();
+        if (!isLoggedInNow() && !useModal) {
+            window.showLoginGate(
+                () => window.jpHandleApplyClick(btn, { useModal }),
+                { type: 'apply', jobId: btn.dataset.jobId }
+            );
             return;
         }
-        if (!isLoggedIn && useModal) {
+        if (!isLoggedInNow() && useModal) {
             return false;
         }
 
         const jobId = btn.dataset.jobId;
         if (!jobId) {
-            toast('error', 'Job id is missing. Please refresh the page.', 'Error');
+            window.jpToast('error', 'Job id is missing. Please refresh the page.', 'Error');
             return;
         }
 
@@ -465,14 +476,14 @@ function jpCopy(el, text) {
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Applying...';
 
-        const data = await trackApplication(jobId);
+        const data = await window.jpTrackApplication(jobId);
 
         if (data.success) {
-            markPageAsApplied();
+            window.jpMarkPageAsApplied();
             if (data.is_applied && data.message === 'Already applied') {
-                toast('info', 'You have already applied to this job.', 'Applied');
+                window.jpToast('info', 'You have already applied to this job.', 'Applied');
             } else {
-                toast('success', 'Application submitted successfully!', 'Applied');
+                window.jpToast('success', 'Application submitted successfully!', 'Applied');
             }
             btn.disabled = false;
             return;
@@ -481,58 +492,46 @@ function jpCopy(el, text) {
         if (data.requires_login) {
             btn.disabled = false;
             btn.innerHTML = original;
-            showLoginGate();
+            window.showLoginGate();
             return;
         }
 
         if (data.code === 'profile_incomplete') {
             btn.disabled = false;
             btn.innerHTML = original;
-            toast('warning', data.message || 'Please complete your profile before applying.', 'Profile Incomplete');
+            window.jpToast('warning', data.message || 'Please complete your profile before applying.', 'Profile Incomplete');
             return;
         }
 
         btn.disabled = false;
         btn.innerHTML = original;
-        toast('error', data.message || 'Could not submit your application.', 'Error');
-    }
+        window.jpToast('error', data.message || 'Could not submit your application.', 'Error');
+    };
 
     async function trackGuestApplication(jobId) {
         if (!jobId) return;
-
         const key  = 'guest_apply_tracked_' + jobId;
         const last = parseInt(sessionStorage.getItem(key) || '0', 10);
         if (last && (Date.now() - last) < 30 * 60 * 1000) return;
-
         sessionStorage.setItem(key, String(Date.now()));
-
         try {
             await fetch(`/jobs/${jobId}/track-application-guest`, {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': CSRF,
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                },
+                headers: { 'X-CSRF-TOKEN': CSRF, 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({ source: 'apply_modal_guest' }),
             });
-        } catch (e) {
-            console.warn('[guest-tracking] failed:', e);
-        }
+        } catch (e) { console.warn('[guest-tracking] failed:', e); }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.jp-easy-apply-btn').forEach(btn => {
             if (btn.dataset.applied === 'true') {
-                btn.addEventListener('click', e => {
-                    e.preventDefault();
-                    toast('info', 'You have already applied to this job.', 'Applied');
-                });
+                btn.addEventListener('click', e => { e.preventDefault(); window.jpToast('info', 'You have already applied to this job.', 'Applied'); });
                 return;
             }
             btn.addEventListener('click', e => {
                 e.preventDefault();
-                handleApplyClick(btn, { useModal: false });
+                window.jpHandleApplyClick(btn, { useModal: false });
             });
         });
 
@@ -541,8 +540,7 @@ function jpCopy(el, text) {
                 if (btn.dataset.applied === 'true') {
                     e.preventDefault();
                     e.stopPropagation();
-                    toast('info', 'You have already applied to this job.', 'Applied');
-                    return;
+                    window.jpToast('info', 'You have already applied to this job.', 'Applied');
                 }
             });
         });
@@ -550,18 +548,15 @@ function jpCopy(el, text) {
         const applyModal = document.getElementById('applyModal');
         if (applyModal) {
             let tracked = false;
-
             applyModal.addEventListener('show.bs.modal', function () {
                 if (tracked) return;
                 tracked = true;
-
                 const jobId = PAGE_JOB_ID || document.querySelector('.jp-save-job-btn')?.dataset.jobId;
                 if (!jobId) return;
-
-                if (isLoggedIn) {
-                    trackApplication(jobId).then(data => {
-                        if (data.success && data.is_applied) {
-                            markPageAsApplied();
+                if (isLoggedInNow()) {
+                    window.jpTrackApplication(jobId).then(data => {
+                        if (data && data.success && data.is_applied) {
+                            window.jpMarkPageAsApplied();
                         }
                     }).catch(() => {});
                 } else {
@@ -574,29 +569,8 @@ function jpCopy(el, text) {
 </script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const saveBtn = document.querySelector('.jp-save-job-btn');
-    if (!saveBtn) return;
-
-    saveBtn.addEventListener('click', function () {
-        if (this.dataset.busy === 'true') return;
-
-        const jobId = this.dataset.jobId;
-        const isSaved = this.dataset.isSaved === 'true';
-        const icon = this.querySelector('i');
-        const text = this.querySelector('span');
-        const isLoggedIn = document.querySelector('meta[name="user-logged-in"]')?.content === 'true';
-
-        if (!isLoggedIn) {
-            showSaveLoginModal();
-            return;
-        }
-
-        toggleSaveJob(jobId, isSaved, icon, text, this);
-    });
-});
-
-function toggleSaveJob(jobId, isSaved, icon, text, btn) {
+// ── Save button (single, consolidated handler) ───────────────
+window.toggleSaveJob = function (jobId, isSaved, icon, text, btn) {
     if (btn) btn.dataset.busy = 'true';
 
     fetch(`/jobs/${jobId}/save`, {
@@ -612,7 +586,11 @@ function toggleSaveJob(jobId, isSaved, icon, text, btn) {
     .then(data => {
         if (!data.success) {
             if (data.requires_login) {
-                showSaveLoginModal();
+                // Retry the save after OTP login
+                window.showLoginGate(
+                    () => window.toggleSaveJob(jobId, isSaved, icon, text, btn),
+                    { type: 'save', jobId }
+                );
             } else if (typeof window.showToast === 'function') {
                 window.showToast('error', data.message || 'Could not update your saved jobs.', 'Error');
             }
@@ -631,7 +609,7 @@ function toggleSaveJob(jobId, isSaved, icon, text, btn) {
             );
         }
 
-        document.querySelector('.jp-save-job-btn').dataset.isSaved = newState;
+        btn.dataset.isSaved = newState;
     })
     .catch(() => {
         if (typeof window.showToast === 'function') {
@@ -641,49 +619,56 @@ function toggleSaveJob(jobId, isSaved, icon, text, btn) {
     .finally(() => {
         if (btn) btn.dataset.busy = 'false';
     });
-}
+};
 
-function showSaveLoginModal() {
-    const back = encodeURIComponent(window.location.href);
-    const modalHtml = `
-        <div class="modal fade" id="saveLoginModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" style="margin-left:auto; margin-right:auto;">
-                <div class="modal-content border-0 shadow-lg rounded-4">
-                    <div class="modal-body text-center p-5">
-                        <div class="mb-4">
-                            <div class="symbol symbol-80px bg-light-warning rounded-3 d-flex align-items-center justify-content-center mx-auto">
-                                <i class="bi bi-heart fs-3x text-warning"></i>
-                            </div>
-                        </div>
-                        <h4 class="fw-bold mb-2">Sign in to save jobs</h4>
-                        <p class="text-muted mb-4">
-                            Create a free account or sign in to save jobs, apply faster and track every application in one place.
-                        </p>
-                        <div class="d-flex flex-column gap-3">
-                            <a href="{{ route('login') }}?redirect=${back}" class="btn jp-btn-primary py-3">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>
-                                Sign In
-                            </a>
-                            <a href="{{ route('register') }}" class="btn jp-btn-outline py-3">
-                                <i class="bi bi-person-plus me-2"></i>
-                                Create Account
-                            </a>
-                        </div>
-                        <button type="button" class="btn btn-link text-muted mt-3 p-0" data-bs-dismiss="modal">Not now</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
+document.addEventListener('DOMContentLoaded', function () {
+    // ── Save button ──
+    const saveBtn = document.querySelector('.jp-save-job-btn');
+    if (saveBtn && saveBtn.dataset.jpBound !== '1') {
+        saveBtn.dataset.jpBound = '1';
+        saveBtn.addEventListener('click', function () {
+            if (this.dataset.busy === 'true') return;
 
-    const existingModal = document.getElementById('saveLoginModal');
-    if (existingModal) existingModal.remove();
+            const jobId   = this.dataset.jobId;
+            const isSaved = this.dataset.isSaved === 'true';
+            const icon    = this.querySelector('i');
+            const text    = this.querySelector('span');
 
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
-    const el = document.getElementById('saveLoginModal');
-    el.addEventListener('hidden.bs.modal', () => el.remove());
-    const modal = new bootstrap.Modal(el);
-    modal.show();
-}
+            if (!window.jpIsLoggedIn()) {
+                window.showLoginGate(
+                    () => window.toggleSaveJob(jobId, isSaved, icon, text, this),
+                    { type: 'save', jobId }
+                );
+                return;
+            }
+            window.toggleSaveJob(jobId, isSaved, icon, text, this);
+        });
+    }
+
+    // ── CV Tailor + Cover Letter links ──
+    const gatedLinks = document.querySelectorAll([
+        'a[href*="/cv-review/new"]',
+        'a[href*="/cv-review/my"]',
+        'a[href*="/letters/create"]',
+        'a[href*="/letters/index"]',
+    ].join(','));
+
+    gatedLinks.forEach(a => {
+        if (a.dataset.jpGated === '1') return;
+        a.dataset.jpGated = '1';
+
+        a.addEventListener('click', function (e) {
+            if (window.jpIsLoggedIn()) return;   // logged in → follow link normally
+
+            e.preventDefault();
+            const target = this.href;
+
+            window.showLoginGate(
+                () => { window.location.href = target; },
+                { type: 'navigate', url: target }
+            );
+        });
+    });
+});
 </script>
 @endpush
