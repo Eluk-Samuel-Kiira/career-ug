@@ -79,6 +79,9 @@
 		<meta name="csrf-token" content="{{ csrf_token() }}">
 		<meta name="user-logged-in" content="{{ session()->has('user') && session()->has('access_token') ? 'true' : 'false' }}">
 		
+		<meta name="user-name" content="{{ session('user.full_name') ?? '' }}">
+		<meta name="user-email" content="{{ session('user.email') ?? '' }}">
+
 		<!-- Favicon -->
 		<link rel="shortcut icon" href="{{ country_favicon() }}" />
 		<link rel="apple-touch-icon" href="{{ country_favicon() }}" />
@@ -414,6 +417,8 @@
 			@yield('content')
 			<!--end::Main Content-->
 
+			@include('jobs.partials.otp-modal')
+
 			<!--begin::Footer-->
 			@include('layouts.footer')
 			<!--end::Footer-->
@@ -461,6 +466,8 @@
 		<!-- SweetAlert2 (for better alerts) -->
 		<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+		
+		@include('jobs.partials.otp-modal-script')
 		@stack('scripts')
 	</body>
 	<!--end::Body-->

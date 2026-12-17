@@ -103,12 +103,15 @@ Route::get('/register', function () {
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 
 
+
 // Login - Send magic link
 Route::post('/login/magic-link', [AuthController::class, 'sendMagicLink'])->name('login.magic-link');
 // Login - Verify magic link (the link the user clicks in email)
 Route::get('/login/magic-link/{token}', [AuthController::class, 'verifyMagicLink'])->name('login.magic-link.verify');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::post('/auth/otp/request', [AuthController::class, 'requestOtp'])->name('auth.otp.request');
+Route::post('/auth/otp/verify',  [AuthController::class, 'verifyOtp'])->name('auth.otp.verify');
 
 Route::get('/contact', function () {
     return view('pages.contact');
