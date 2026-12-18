@@ -1699,6 +1699,29 @@ const confirmAction = (function () {
         });
     });
 
+    // Persist each answer as it's typed (survives reload, tab close, etc.)
+    const DRAFT_KEY = 'cv_review_draft_' + UUID;
+    const savedDraft = (() => {
+        try { return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '{}'); }
+        catch { return {}; }
+    })();
+
+    inputs.forEach(inp => {
+        const fieldName = inp.name.match(/answers\[(.+)\]/)?.[1];
+        if (fieldName && savedDraft[fieldName] && !inp.value) {
+            inp.value = savedDraft[fieldName];
+        }
+
+        inp.addEventListener('input', () => {
+            if (!fieldName) return;
+            savedDraft[fieldName] = inp.value;
+            try {
+                sessionStorage.setItem(DRAFT_KEY, JSON.stringify(savedDraft));
+            } catch {}
+        });
+    });
+
+
     // ── Open triggers ───────────────────────────────────────
     document.addEventListener('click', function (e) {
         const trigger = e.target.closest('.open-answers-btn, #open-answers-btn, #openAnswersBtn');
@@ -1804,27 +1827,6 @@ const confirmAction = (function () {
     });
 })();
 
-// Persist each answer as it's typed (survives reload, tab close, etc.)
-const DRAFT_KEY = 'cv_review_draft_' + UUID;
-const savedDraft = (() => {
-    try { return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '{}'); }
-    catch { return {}; }
-})();
-
-inputs.forEach(inp => {
-    const fieldName = inp.name.match(/answers\[(.+)\]/)?.[1];
-    if (fieldName && savedDraft[fieldName] && !inp.value) {
-        inp.value = savedDraft[fieldName];
-    }
-
-    inp.addEventListener('input', () => {
-        if (!fieldName) return;
-        savedDraft[fieldName] = inp.value;
-        try {
-            sessionStorage.setItem(DRAFT_KEY, JSON.stringify(savedDraft));
-        } catch {}
-    });
-});
 
 // Clear the draft on successful submit
 // (add this inside the .then() success branch:)
