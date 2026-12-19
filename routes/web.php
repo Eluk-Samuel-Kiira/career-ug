@@ -10,6 +10,11 @@ use App\Http\Controllers\Auth\{ AuthController };
 // Landing page
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::post('/contact/custom-plan', [\App\Http\Controllers\ContactController::class, 'customPlan'])
+    ->middleware('throttle:5,1')
+    ->name('contact.custom-plan');
+    
+
 // Artisan Command Runner - Frontend
 Route::get('protected/artisan', [ArtisanCommandController::class, 'index'])->name('frontend.artisan.index');
 Route::post('/artisan/run', [ArtisanCommandController::class, 'run'])->name('frontend.artisan.run');

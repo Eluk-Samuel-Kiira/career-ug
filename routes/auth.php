@@ -30,6 +30,9 @@ Route::middleware(['auth.web'])->group(function () {
 Route::middleware(['auth.web'])->group(function () {
     Route::get('/profile/cv', [CvController::class, 'edit'])->name('cv.edit');
     Route::post('/profile/cv/upload', [CvController::class, 'upload'])->name('cv.upload');
+    Route::get('/profile/cv/download-pdf', [CvController::class, 'downloadPdf'])
+        ->name('cv.download-pdf');
+
     Route::post('/cv/delete', [CvController::class, 'delete'])->name('cv.delete');
 });
 

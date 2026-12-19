@@ -577,10 +577,20 @@
 
             </div>
 
-            {{-- ═════════════════════ SAVE BAR ═════════════════════ --}}
-            <div class="d-flex justify-content-end mt-10 pt-7 border-top">
+            {{-- ═════════════════════ SAVE + DOWNLOAD BAR ═════════════════════ --}}
+            <div class="d-flex justify-content-end gap-3 mt-10 pt-7 border-top flex-wrap">
+                <a href="{{ route('cv.download-pdf') }}"
+                class="btn btn-light-primary btn-lg"
+                id="downloadPdfBtn">
+                    <i class="ki-duotone ki-file-down fs-2 me-2">
+                        <span class="path1"></span><span class="path2"></span>
+                    </i>
+                    Download as PDF
+                </a>
                 <button type="button" class="btn btn-primary btn-lg" id="saveCvBtn">
-                    <i class="ki-duotone ki-check-circle fs-2 me-2"><span class="path1"></span><span class="path2"></span></i>
+                    <i class="ki-duotone ki-check-circle fs-2 me-2">
+                        <span class="path1"></span><span class="path2"></span>
+                    </i>
                     Save Profile
                 </button>
             </div>
@@ -1045,6 +1055,12 @@ document.addEventListener('DOMContentLoaded', function () {
     // Auto-select Academic tab if ?tab=academic
     if (new URLSearchParams(window.location.search).get('tab') === 'academic') {
         const tabLink = document.getElementById('academicTabLink');
+        if (tabLink) new bootstrap.Tab(tabLink).show();
+    }
+
+    // Auto-select Personal Info tab if ?tab=personal
+    if (new URLSearchParams(window.location.search).get('tab') === 'personal') {
+        const tabLink = document.querySelector('a[href="#tab_personal"]');
         if (tabLink) new bootstrap.Tab(tabLink).show();
     }
 

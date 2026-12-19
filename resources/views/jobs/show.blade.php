@@ -904,7 +904,9 @@
 						@endif
 						@if($industry)
 						<div class="jp-fact-row">
-							<i class="ki-duotone ki-building fs-3"><span class="path1"></span><span class="path2"></span></i>
+							<i class="ki-duotone ki-office-bag fs-3">
+								<span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span>
+							</i>
 							<div><span class="jp-fact-label">Industry</span><span class="jp-fact-value">{{ $industry }}</span></div>
 						</div>
 						@endif

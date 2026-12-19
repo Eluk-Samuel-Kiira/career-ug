@@ -444,6 +444,51 @@
 			</div>
 		</div>
 
+		@push('scripts')
+		<script>
+		(function () {
+			'use strict';
+
+			// Only the promo banners are gated. The "Find a Job" / "Post a Job" buttons
+			// already point to route('register') — those are handled separately and
+			// don't need gating here.
+			const CV_ROUTE       = @json(route('cv-review.my'));
+			const LETTER_ROUTE   = @json(route('letters.index'));
+
+			// Intercept clicks on the promo-banner anchors
+			document.querySelectorAll('a[href]').forEach(function (a) {
+				const href = a.getAttribute('href') || '';
+				if (href !== CV_ROUTE && href !== LETTER_ROUTE) return;
+
+				// Prevent duplicate binding if this script runs more than once
+				if (a.dataset.jpGated === '1') return;
+				a.dataset.jpGated = '1';
+
+				a.addEventListener('click', function (e) {
+					// Already logged in? Let the browser navigate as normal.
+					if (typeof window.jpIsLoggedIn === 'function' && window.jpIsLoggedIn()) {
+						return;
+					}
+
+					e.preventDefault();
+
+					// Save the intent so it survives if the user reloads the page
+					// during the OTP flow. The helper will redirect here after login.
+					const target = this.href;
+
+					window.jpRequireLogin(
+						function () {
+							// After OTP login success — go straight to the target
+							window.location.href = target;
+						},
+						{ type: 'navigate', url: target }
+					);
+				});
+			});
+		})();
+		</script>
+		@endpush
+
     </div>
 </div>
 
