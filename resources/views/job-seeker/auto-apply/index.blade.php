@@ -58,48 +58,158 @@
          STATE 1: LOCKED (No active subscription)
          ═══════════════════════════════════════════════════════════ --}}
     @if(!$feature_enabled)
-        <div class="card card-flush bg-light-primary border-primary border border-dashed overflow-hidden position-relative">
-            <div class="card-body p-10 text-center position-relative z-index-1">
-                <div class="symbol symbol-80px symbol-circle mb-5 mx-auto">
-                    <div class="symbol-label bg-white shadow-sm">
-                        <i class="ki-duotone ki-crown fs-3x text-warning">
+        <div class="card card-flush overflow-hidden" style="background: linear-gradient(135deg, #0B1C2E 0%, #13273D 55%, #03A588 100%);">
+            <div class="card-body p-8 p-lg-12 position-relative">
+
+                {{-- Eyebrow --}}
+                <div class="text-center mb-6">
+                    <span class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill"
+                        style="background: rgba(94,226,155,0.15); border: 1px solid rgba(94,226,155,0.35); color: #BFF7D2; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;">
+                        <i class="ki-duotone ki-rocket fs-5">
                             <span class="path1"></span><span class="path2"></span>
                         </i>
+                        Your Personal Job Application Agent
+                    </span>
+                </div>
+
+                {{-- Headline --}}
+                <h2 class="fw-bolder text-white text-center mb-4" style="font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.2;">
+                    We apply to <span style="color: #5EE29B;">20 jobs</span> for you every month —<br>
+                    tailored CV, cover letter, everything.
+                </h2>
+                <p class="text-center mb-8 mx-auto" style="max-width: 640px; color: #B9C6D6; font-size: 1.05rem; line-height: 1.6;">
+                    Stop hunting for jobs. Our AI Agent finds roles that match your preferences, rewrites your CV and cover letter for each one, and submits them on your behalf. <strong class="text-white">You only show up for the interviews.</strong>
+                </p>
+
+                {{-- What you get — 4 concrete deliverables --}}
+                <div class="row g-4 mb-10 justify-content-center">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="p-5 rounded-3 h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">
+                            <div class="symbol symbol-45px mb-4">
+                                <span class="symbol-label" style="background: rgba(32,170,62,0.18); color: #5EE29B;">
+                                    <i class="ki-duotone ki-send fs-2x">
+                                        <span class="path1"></span><span class="path2"></span>
+                                    </i>
+                                </span>
+                            </div>
+                            <div class="fw-bolder text-white fs-5 mb-1">20 Applications</div>
+                            <div class="fs-7" style="color: #AFC0D2;">
+                                We apply to 20 jobs that match your saved preferences — no cap on your effort, we do it all.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="p-5 rounded-3 h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">
+                            <div class="symbol symbol-45px mb-4">
+                                <span class="symbol-label" style="background: rgba(3,165,136,0.18); color: #5EE0C0;">
+                                    <i class="ki-duotone ki-document fs-2x">
+                                        <span class="path1"></span><span class="path2"></span>
+                                    </i>
+                                </span>
+                            </div>
+                            <div class="fw-bolder text-white fs-5 mb-1">ATS-Standard CV</div>
+                            <div class="fs-7" style="color: #AFC0D2;">
+                                Rewritten for each job. Passes the ATS scans that reject 75% of applications.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="p-5 rounded-3 h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">
+                            <div class="symbol symbol-45px mb-4">
+                                <span class="symbol-label" style="background: rgba(184,134,11,0.18); color: #FFD166;">
+                                    <i class="ki-duotone ki-message-text-2 fs-2x">
+                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+                                    </i>
+                                </span>
+                            </div>
+                            <div class="fw-bolder text-white fs-5 mb-1">Tailored Cover Letter</div>
+                            <div class="fs-7" style="color: #AFC0D2;">
+                                Written for the exact job, in the exact tone. No blank page, no template look.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="p-5 rounded-3 h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">
+                            <div class="symbol symbol-45px mb-4">
+                                <span class="symbol-label" style="background: rgba(29,111,204,0.18); color: #7CB7FF;">
+                                    <i class="ki-duotone ki-award fs-2x">
+                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+                                    </i>
+                                </span>
+                            </div>
+                            <div class="fw-bolder text-white fs-5 mb-1">Academic Docs Attached</div>
+                            <div class="fs-7" style="color: #AFC0D2;">
+                                Your certificates, IDs and appointment letters bundled and sent with every application.
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <h2 class="fw-bolder text-gray-900 mb-3">Sit like a boss. Let AI do the work.</h2>
-                <p class="fs-5 text-gray-600 mb-8 mx-auto" style="max-width: 600px;">
-                    Stop hunting for jobs. Our AI Agent finds roles that match your CV, tailors your documents to the job description,
-                    and submits them on your behalf — 24/7. <strong>You only show up for the interviews.</strong>
-                </p>
-
-                @if($subscriptionPrice)
-                    <div class="d-flex justify-content-center align-items-center gap-4 mb-8">
-                        <div class="text-end border-end border-gray-300 pe-4">
-                            <div class="text-muted fs-7 text-uppercase fw-bold">Investment</div>
-                            <div class="fs-2hx fw-bolder text-primary">{{ $subscriptionPrice['formatted'] }}</div>
+                {{-- Pricing anchor — the "cheap per application" math --}}
+                <div class="rounded-4 p-6 p-lg-8 mb-8 mx-auto" style="max-width: 720px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                    <div class="row align-items-center g-4">
+                        <div class="col-12 col-md-7 text-center text-md-start">
+                            <div class="text-uppercase fw-bold mb-2" style="color: #5EE29B; font-size: 12px; letter-spacing: .08em;">
+                                The math is simple
+                            </div>
+                            <div class="fw-bolder text-white" style="font-size: clamp(1.4rem, 3vw, 1.75rem); line-height: 1.3;">
+                                20 applications for UGX 37,000
+                            </div>
+                            <div class="fs-7 mt-2" style="color: #B9C6D6;">
+                                That's <strong class="text-white">UGX 1,850 per tailored application</strong> — less than a cup of coffee at a café in Kampala. And every one of them includes a custom CV, a custom cover letter, and your academic documents.
+                            </div>
                         </div>
-                        <div class="text-start">
-                            <div class="text-muted fs-7 text-uppercase fw-bold">Per</div>
-                            <div class="fs-3 fw-bold text-gray-800">Month</div>
+                        <div class="col-12 col-md-5 text-center">
+                            @if($subscriptionPrice)
+                                <div class="text-uppercase fw-bold mb-2" style="color: #5EE29B; font-size: 11px; letter-spacing: .08em;">
+                                    Your investment
+                                </div>
+                                <div class="fw-bolder" style="color: #fff; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1;">
+                                    {{ $subscriptionPrice['formatted'] }}
+                                </div>
+                                <div class="fs-7 mt-2" style="color: #B9C6D6;">per month</div>
+                            @endif
                         </div>
                     </div>
+                </div>
 
-                    <button class="btn btn-primary btn-lg px-10 shadow-lg" id="upgradeAutoApplyBtn">
-                        <i class="ki-duotone ki-rocket fs-2 me-2">
-                            <span class="path1"></span><span class="path2"></span>
-                        </i>
-                        Activate My Agent
-                    </button>
-                    <div class="text-muted fs-8 mt-3">Cancel anytime. Instant activation.</div>
-                @else
-                    <div class="alert alert-warning">Pricing is not available in your region yet.</div>
-                @endif
+                {{-- Guarantee — the "no loss" promise --}}
+                <div class="d-flex align-items-start gap-3 rounded-3 p-5 mb-8 mx-auto" style="max-width: 720px; background: rgba(94,226,155,0.10); border: 1px solid rgba(94,226,155,0.30);">
+                    <i class="ki-duotone ki-shield-tick fs-2x flex-shrink-0" style="color: #5EE29B;">
+                        <span class="path1"></span><span class="path2"></span>
+                    </i>
+                    <div>
+                        <div class="fw-bolder text-white fs-6 mb-1">You get all 20 — even if the month runs out.</div>
+                        <div class="fs-7" style="color: #B9C6D6;">
+                            If we don't complete all 20 applications within your 30-day period, we keep your subscription active — at no extra cost — until the 20th application is submitted. <strong class="text-white">Then we stop.</strong> No surprise renewals, no chasing. You only pay again if you want another 20.
+                        </div>
+                    </div>
+                </div>
+
+                {{-- CTA --}}
+                <div class="text-center">
+                    @if($subscriptionPrice)
+                        <button class="btn btn-lg fw-bold px-10 py-4 shadow-lg" id="upgradeAutoApplyBtn"
+                                style="background: linear-gradient(135deg, #20AA3E 0%, #03A588 100%); border: none; color: #fff; font-size: 1.05rem;">
+                            <i class="ki-duotone ki-rocket fs-2 me-2">
+                                <span class="path1"></span><span class="path2"></span>
+                            </i>
+                            Activate My Agent — {{ $subscriptionPrice['formatted'] }}/month
+                        </button>
+                        <div class="fs-8 mt-4" style="color: #B9C6D6;">
+                            <i class="ki-duotone ki-check-circle fs-6 me-1" style="color: #5EE29B;">
+                                <span class="path1"></span><span class="path2"></span>
+                            </i>
+                            Instant activation · Mobile Money · Cancel anytime
+                        </div>
+                    @else
+                        <div class="alert alert-warning" style="max-width: 480px; margin: 0 auto;">
+                            Pricing is not available in your region yet.
+                        </div>
+                    @endif
+                </div>
+
             </div>
-
-            {{-- Decorative background --}}
-            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(circle at 10% 90%, rgba(32,170,62,0.05) 0%, transparent 40%);"></div>
         </div>
 
         {{-- Payment Modal --}}
@@ -135,6 +245,7 @@
                                         <div class="text-muted fs-8">MTN or Airtel — prompt on your phone</div>
                                     </div>
                                 </label>
+                                {{--
                                 <label class="d-flex align-items-center gap-3 p-3 border rounded cursor-pointer pm-method-option">
                                     <input type="radio" name="pm_method" value="card" class="form-check-input mt-0">
                                     <i class="ki-duotone ki-credit-cart fs-2 text-success"><span class="path1"></span><span class="path2"></span></i>
@@ -143,6 +254,7 @@
                                         <div class="text-muted fs-8">Visa or Mastercard</div>
                                     </div>
                                 </label>
+                                --}}
                             </div>
 
                             <div id="pm_phone_wrap" class="mb-4">

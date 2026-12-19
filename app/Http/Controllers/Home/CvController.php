@@ -142,4 +142,52 @@ class CvController extends Controller
             ], 422);
         }
     }
+
+    public function downloadPdf()
+    {
+        if (!Session::has('access_token')) {
+            return redirect()->route('login')
+                ->with('error', 'Please sign in first.');
+        }
+
+        // The proxy's CountryService already injects the Bearer token.
+        // We call the main app's new endpoint and get the raw PDF response.
+        $response = $this->countryService->stream(
+            'auth/user/cv/profile-pdf',
+            [],
+            'GET'
+        );
+
+        if (!$response->successful()) {
+            Log::warning('CV profile PDF download failed', [
+                'status' => $response->status(),
+                'body'   => substr($response->body(), 0, 500),
+            ]);
+            return redirect()->route('cv.edit')
+                ->with('error', 'Could not generate your CV PDF. Please try again.');
+        }
+
+        // Pull the filename from the main app's Content-Disposition header
+        $disposition = $response->header('Content-Disposition') ?? '';
+        $filename    = 'my-cv.pdf';
+        if (preg_match('/filename\*?=(?:UTF-8\'\')?["\']?([^;"\']+)/i', $disposition, $m)) {
+            $filename = urldecode($m[1]);
+        }
+
+        $mime = $response->header('Content-Type') ?: 'application/pdf';
+
+        return response()->streamDownload(
+            function () use ($response) {
+                echo $response->body();
+            },
+            $filename,
+            [
+                'Content-Type'        => $mime,
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Cache-Control'       => 'private, no-store',
+            ]
+        );
+    }
+
+
 }

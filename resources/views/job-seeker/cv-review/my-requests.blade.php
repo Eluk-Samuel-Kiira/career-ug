@@ -133,7 +133,7 @@
                 <i class="ki-duotone ki-plus fs-3 me-1">
                     <span class="path1"></span><span class="path2"></span>
                 </i>
-                Start New Review
+                Tailor New CV
             </a>
         @else
             <button class="btn btn-secondary" disabled
@@ -144,6 +144,12 @@
                 Limit Reached ({{ $activeCount }}/{{ $maxActive }})
             </button>
         @endif
+        <a href="{{ route('cv.edit') }}?tab=personal" class="btn btn-light-primary">
+            <i class="ki-duotone ki-document fs-3 me-1">
+                <span class="path1"></span><span class="path2"></span>
+            </i>
+            Build a New CV
+        </a>
     </div>
 
     {{-- ⬅️ NEW: Limit warning banner --}}

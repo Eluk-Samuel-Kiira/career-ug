@@ -38,14 +38,22 @@
 			<!-- Left: contact cards -->
 			<div class="col-lg-6">
 				<div class="d-flex flex-column gap-5">
+
 					<div class="rounded-3" style="{{ $cardStyle }}">
 						<h3 style="color:#fff; font-weight:800; font-size:1.15rem; margin-bottom:6px;">Need a Custom Plan?</h3>
 						<p style="color:#AFC0D2; font-size:.9rem; margin-bottom:0; line-height:1.6;">
+							For teams bigger than the standard plans, or a specific requirement.
 							Email us at
-							<a href="mailto:{{ support_email() }}" style="color:#7CF0C2; text-decoration:none; font-weight:700;">{{ support_email() }}</a><br>
-							{{-- or call
-							<a href="tel:{{ support_phone() }}" style="color:#fff; text-decoration:none;">{{ support_phone() }}</a>
-							--}}
+							<a href="mailto:{{ support_email() }}" style="color:#7CF0C2; text-decoration:none; font-weight:700;">{{ support_email() }}</a>
+							— or
+							<button type="button"
+									data-jp-contact
+									data-source="pricing_custom_plan"
+									data-title="Request a Custom Plan"
+									data-subtitle="Tell us what you need — we usually reply within a few hours."
+									style="background:none; border:none; padding:0; color:#7CF0C2; font-weight:700; text-decoration:underline; cursor:pointer; font-size:inherit; font-family:inherit; line-height:inherit;">
+								use this quick form
+							</button>.
 						</p>
 					</div>
 
@@ -54,10 +62,21 @@
 						<p style="color:#AFC0D2; font-size:.9rem; margin-bottom:0; line-height:1.6;">
 							Chat with our team directly.
 							<a href="https://wa.me/{{ support_phone_digits() }}" target="_blank" rel="noopener noreferrer" style="color:#7CF0C2; text-decoration:none; font-weight:700;">Open WhatsApp</a>
+							— or
+							<button type="button"
+									data-jp-contact
+									data-source="pricing_whatsapp"
+									data-title="Message our team"
+									data-subtitle="Send us a note and we'll reply here or reach out on WhatsApp."
+									style="background:none; border:none; padding:0; color:#7CF0C2; font-weight:700; text-decoration:underline; cursor:pointer; font-size:inherit; font-family:inherit; line-height:inherit;">
+								send us a note
+							</button>
+							and we'll get back to you.
 						</p>
 					</div>
 				</div>
 			</div>
+			@include('layouts.contact')
 
 			<!-- Right: Product + Company, two equal columns that fill the half -->
 			<div class="col-lg-6">
